@@ -1,5 +1,7 @@
 # ChatGPT 无痕登录与 Token 提取
 
+![ChatGPT Token Studio 主界面（示例数据）](docs/screenshot.png)
+
 ## Windows 桌面版
 
 打包文件位于 `dist/ChatGPTTokenStudio.exe`。双击即可运行，无需安装 Python；电脑需要已安装 Microsoft Edge 或 Google Chrome。
