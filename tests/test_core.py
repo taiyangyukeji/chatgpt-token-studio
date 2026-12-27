@@ -158,5 +158,18 @@ class SessionTests(unittest.TestCase):
             self.assertFalse(trusted_auth_url(url))
 
 
+class VersionTests(unittest.TestCase):
+    def test_version_is_single_source_and_exposed(self):
+        from gettoken import version
+        from gettoken.desktop import VERSION as desktop_version
+        self.assertRegex(version.VERSION, r"^\d+\.\d+\.\d+$")
+        self.assertEqual(desktop_version, version.VERSION)
+        output = StringIO()
+        with redirect_stdout(output), self.assertRaises(SystemExit) as exit_ctx:
+            main(["--version"])
+        self.assertEqual(exit_ctx.exception.code, 0)
+        self.assertIn(version.VERSION, output.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -6,10 +6,12 @@ import queue
 import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+import webbrowser
 
 from .desktop_worker import LoginWorker, default_data_dir, default_output_dir
 from .security import atomic_write
 from .totp import CARD_FORMATS, decode_secret, parse_card
+from .version import VERSION
 
 BG = "#F3F6FB"
 INK = "#17243B"
@@ -18,7 +20,7 @@ BLUE = "#2563EB"
 GREEN = "#16815D"
 AMBER = "#B06B09"
 RED = "#C34242"
-VERSION = "1.0.0"
+GITHUB_URL = "https://github.com/taiyangyukeji/chatgpt-token-studio"
 STEPS = ["解析卡密", "启动浏览器", "提交账号", "选择验证", "邮箱 / 2FA",
          "登录后等 10 秒", "保存完整内容"]
 STEP_INDEX = {"opening": 1, "email": 2, "password": 3, "totp": 4,
@@ -99,7 +101,7 @@ class TokenApp:
         self.result_meta = tk.StringVar(value="完整 session 原文 · 提取后自动保存 TXT")
         self.elapsed = tk.StringVar(value="")
         self.started_at = None
-        self.root.title("ChatGPT Token Studio")
+        self.root.title(f"ChatGPT Token Studio {VERSION}")
         self.root.configure(bg=BG)
         self.root.geometry("1160x900")
         self.root.minsize(1000, 880)
@@ -153,6 +155,16 @@ class TokenApp:
         return tk.Label(parent, text=text, textvariable=variable, bg=parent.cget("bg"), fg=color,
                         font=("Microsoft YaHei UI", size, "bold" if bold else "normal"),
                         anchor="w", **kwargs)
+
+    def link_label(self, parent, text, url, *, size=8, **kwargs):
+        """蓝色下划线链接：单击后用系统默认浏览器打开 url。"""
+        link = self.label(parent, text, size=size, color=BLUE, cursor="hand2",
+                          justify="left", **kwargs)
+        link.configure(font=("Microsoft YaHei UI", size, "underline"))
+        link.bind("<Button-1>", lambda _event: self.open_url(url))
+        link.bind("<Enter>", lambda _event: link.configure(fg="#1D4ED8"))
+        link.bind("<Leave>", lambda _event: link.configure(fg=BLUE))
+        return link
 
     def _layout(self):
         header = tk.Frame(self.root, bg=BG)
@@ -228,6 +240,9 @@ class TokenApp:
         self.label(footer_info, f"版本 v{VERSION}", size=8, color=MUTED).pack(anchor="w")
         self.label(footer_info, "支持系统：Windows 10 / 11（64 位）", size=8,
                    color=MUTED).pack(anchor="w", pady=(2, 0))
+        self.github_link = self.link_label(footer_info, GITHUB_URL.replace("https://", ""),
+                                           GITHUB_URL, wraplength=292)
+        self.github_link.pack(anchor="w", pady=(2, 0))
 
         right = tk.Frame(body, bg=BG)
         right.grid(row=0, column=1, sticky="nsew")
@@ -572,6 +587,12 @@ class TokenApp:
             os.startfile(str(folder))
         except OSError:
             messagebox.showerror("无法打开", "请检查保存目录。", parent=self.root)
+
+    def open_url(self, url):
+        try:
+            webbrowser.open(url, new=2)
+        except OSError:
+            messagebox.showwarning("无法打开浏览器", f"请手动访问：{url}", parent=self.root)
 
     def close(self):
         if self.busy:

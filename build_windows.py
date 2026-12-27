@@ -1,10 +1,13 @@
 """Reproducible one-file Windows build. Only explicit source/assets are collected."""
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
+
+from gettoken.version import __version__ as VERSION
 
 
 def _inside_rounded(x, y, radius=0.16):
@@ -91,11 +94,42 @@ def make_icon(path):
     path.with_name("token-brand.png").write_bytes(_png(100))
 
 
+def version_info_text(version):
+    """PyInstaller 版本资源：EXE 属性中显示与应用一致的版本号。"""
+    numbers = [int(part) for part in re.findall(r"\d+", version)][:4]
+    numbers += [0] * (4 - len(numbers))
+    fixed = ", ".join(str(number) for number in numbers)
+    name = "ChatGPT Token Studio"
+    return f"""VSVersionInfo(
+  ffi=FixedFileInfo(filevers=({fixed}), prodvers=({fixed}), mask=0x3f,
+                    flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
+  kids=[
+    StringFileInfo([
+      StringTable('080404B0', [
+        StringStruct('CompanyName', '{name}'),
+        StringStruct('FileDescription', '{name}'),
+        StringStruct('FileVersion', '{version}'),
+        StringStruct('InternalName', 'ChatGPTTokenStudio'),
+        StringStruct('OriginalFilename', 'ChatGPTTokenStudio.exe'),
+        StringStruct('ProductName', '{name}'),
+        StringStruct('ProductVersion', '{version}')
+      ])
+    ]),
+    VarFileInfo([VarStruct('Translation', [2052, 1200])])
+  ]
+)
+"""
+
+
 def main():
     make_icon(ROOT / "assets" / "token.ico")
+    version_file = ROOT / ".build" / "version_info.txt"
+    version_file.parent.mkdir(parents=True, exist_ok=True)
+    version_file.write_text(version_info_text(VERSION), encoding="utf-8")
     subprocess.run([
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--onefile", "--windowed",
         "--name", "ChatGPTTokenStudio", "--icon", str(ROOT / "assets" / "token.ico"),
+        "--version-file", str(version_file),
         "--add-data", str(ROOT / "assets" / "token.ico") + ";assets",
         "--add-data", str(ROOT / "assets" / "token-brand.png") + ";assets",
         "--add-data", str(ROOT / "assets" / "shandian.png") + ";assets",
@@ -104,7 +138,7 @@ def main():
         "--specpath", str(ROOT / ".build"), str(ROOT / "desktop.py"),
     ], cwd=ROOT, check=True)
     (ROOT / "dist" / "使用说明.txt").write_text(
-        "ChatGPT Token Studio\n\n"
+        f"ChatGPT Token Studio v{VERSION}\n\n"
         "1. 双击 ChatGPTTokenStudio.exe，无需安装 Python。\n"
         "2. 选择格式并粘贴卡密，一行一个，支持批量（默认自动识别）：\n"
         "   原格式：账号----密码----2FA密钥\n"

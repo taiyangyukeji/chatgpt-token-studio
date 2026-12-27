@@ -64,6 +64,16 @@ class DesktopTests(unittest.TestCase):
         self.assertIsNone(self.app.worker)
         self.assertEqual(str(self.app.start_button["state"]), "disabled")
 
+    def test_github_link_opens_repository(self):
+        from gettoken import desktop
+        self.assertEqual(self.app.github_link.cget("text"),
+                         desktop.GITHUB_URL.replace("https://", ""))
+        self.assertEqual(str(self.app.github_link.cget("cursor")), "hand2")
+        self.assertTrue(self.app.github_link.bind("<Button-1>"))
+        with patch("gettoken.desktop.webbrowser.open") as opener:
+            self.app.open_url(desktop.GITHUB_URL)
+        opener.assert_called_once_with(desktop.GITHUB_URL, new=2)
+
     def test_multiline_input_updates_preview_without_starting(self):
         self.app.card_entry.insert("1.0", CARD + "\n" + CARD.replace("demo@", "second@"))
         self.root.update()

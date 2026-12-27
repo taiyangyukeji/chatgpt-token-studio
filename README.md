@@ -1,5 +1,9 @@
 # ChatGPT 无痕登录与 Token 提取
 
+GitHub 仓库：<https://github.com/taiyangyukeji/chatgpt-token-studio>
+
+当前版本：**v1.2.0**（版本号唯一来源为 `gettoken/version.py`，每次更新必须递增）
+
 ![ChatGPT Token Studio 主界面（示例数据）](docs/screenshot.png)
 
 ## Windows 桌面版
@@ -111,6 +115,7 @@ TXT 内容是 session 地址返回的完整 JSON 原文，保留全部字段、�
 ## 数据与其他参数
 
 ```powershell
+.\gettoken.cmd --version
 .\gettoken.cmd status
 .\gettoken.cmd --account personal configure --card
 .\gettoken.cmd --account personal login --out .\personal-token.txt
@@ -146,6 +151,20 @@ TXT 内容是 session 地址返回的完整 JSON 原文，保留全部字段、�
 官网页面和 session 内部接口可能变化；无法识别的页面需要人工接管。网页登录 token 不能直接作为官方 API Key 使用。
 
 参考：[Playwright 无痕上下文](https://playwright.dev/python/docs/api/class-browser#browser-new-context)、[RFC 6238](https://www.rfc-editor.org/rfc/rfc6238)、[Windows DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)。
+
+## 版本与更新记录
+
+版本号只在 `gettoken/version.py` 中维护，界面、命令行 `--version`、`status` 输出、EXE 文件属性与打包说明均自动读取该值。
+
+- 每次更新（新功能、修复、界面调整）都必须修改 `__version__` 并在下表追加一行记录。
+- 采用语义化版本：修复递增补丁号（`1.1.0` → `1.1.1`），新功能递增次版本号（`1.1.1` → `1.2.0`），不兼容变更递增主版本号（`1.2.0` → `2.0.0`）。
+- 重新打包后同步更新 GitHub Release 的版本号与安装包。
+
+| 版本 | 日期 | 更新内容 |
+| --- | --- | --- |
+| v1.2.0 | 2026-12-27 | 界面左下角新增 GitHub 源码链接，单击用默认浏览器打开项目仓库 |
+| v1.1.0 | 2026-12-27 | 新增统一版本号模块；新增 `--version` 参数与 `status` 版本字段；窗口标题、EXE 文件属性和打包说明显示版本号；README 增加版本记录 |
+| v1.0.0 | 2026-12-27 | 首个公开版本：桌面版批量提取、四类卡密自动识别、邮箱取码与 2FA、完整 Token 保存为 TXT |
 
 ## 免责声明
 

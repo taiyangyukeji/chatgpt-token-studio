@@ -9,6 +9,7 @@ import sys
 from .security import SecretError, atomic_write, load_secret, save_secret
 from .totp import CARD_FORMATS, decode_secret, mailbox_provider, parse_card
 from .browser import LoginError
+from .version import __version__
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -55,6 +56,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="ChatGPT 无痕登录和 token 提取工具（Windows）")
     parser.add_argument("--account", default="default", help="独立账号目录名（默认 default）")
     parser.add_argument("--data-dir", type=Path, default=ROOT / ".local", help="本地数据根目录")
+    parser.add_argument("--version", action="version", version=f"gettoken {__version__}",
+                        help="显示版本号并退出")
     commands = parser.add_subparsers(dest="command", required=True)
     config = commands.add_parser("configure", help="交互配置账号凭据，不回显密码")
     config.add_argument("--card", action="store_true", help="隐藏输入导入卡密，支持四类格式")
@@ -108,7 +111,8 @@ def main(argv=None):
                 raise ValueError("本地会话已到期或格式无效，请先运行 login。")
             export_session(session, output, args.force)
         else:
-            result = {"configured": paths["credentials"].exists(),
+            result = {"version": __version__,
+                      "configured": paths["credentials"].exists(),
                       "browserMode": "incognito", "sessionSaved": False}
             if paths["session"].exists():
                 session = load_secret(paths["session"])
